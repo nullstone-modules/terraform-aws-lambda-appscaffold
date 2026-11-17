@@ -92,6 +92,32 @@ data "aws_iam_policy_document" "deployer" {
     resources = [var.lambda_function_arn]
   }
 
+  # When the app module emits a `lambda_alias`, a deploy publishes a version,
+  # waits for AWS to prepare it (SnapStart snapshots it during this window),
+  # moves the alias to it, then prunes old versions.
+  statement {
+    sid       = "AllowLambdaListVersions"
+    effect    = "Allow"
+    actions   = ["lambda:ListVersionsByFunction"]
+    resources = [var.lambda_function_arn]
+  }
+
+  # The qualified ARN only matches this function's versions and aliases.
+  # `lambda:DeleteFunction` is granted on the qualified ARN alone, so the
+  # deployer can remove an old version but never the function itself.
+  statement {
+    sid    = "AllowLambdaVersionRollout"
+    effect = "Allow"
+
+    actions = [
+      "lambda:GetFunctionConfiguration",
+      "lambda:UpdateAlias",
+      "lambda:DeleteFunction",
+    ]
+
+    resources = ["${var.lambda_function_arn}:*"]
+  }
+
   # `nullstone run` performs a synchronous invocation using these credentials.
   # The CLI invokes `$LATEST` today; the qualified ARN covers a published
   # version or alias, which only matches this function -- not its siblings.
