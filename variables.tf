@@ -48,7 +48,7 @@ variable "package_type" {
 
 variable "lambda_function_arn" {
   type        = string
-  description = "ARN of the Lambda function. Used to scope the deployer's `lambda:Update*` / `lambda:PublishVersion` / `lambda:InvokeFunction` grants. The invoke grant also covers the qualified ARN (`<arn>:*`) so a published version or alias can be invoked."
+  description = "ARN of the Lambda function. Used to scope the deployer's `lambda:Update*` / `lambda:PublishVersion` / `lambda:InvokeFunction` grants. The invoke grant also covers the qualified ARN (`<arn>:*`) so a published version or alias can be invoked. The qualified ARN is also granted `lambda:GetFunctionConfiguration` / `lambda:UpdateAlias` / `lambda:DeleteFunction` so a deploy can roll out a published version through an alias and prune old versions."
 }
 
 variable "artifacts_bucket_arn" {
